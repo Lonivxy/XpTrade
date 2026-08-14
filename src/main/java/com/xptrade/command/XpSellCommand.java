@@ -18,7 +18,8 @@ import java.util.List;
 
 public final class XpSellCommand implements CommandExecutor, TabCompleter {
 
-    private static final List<String> SUGGESTIONS = List.of("all", "1", "5", "10", "25", "50", "100");
+    private static final List<String> AMOUNT_SUGGESTIONS = List.of("all", "1", "5", "10", "25", "50", "100");
+    private static final List<String> UNIT_SUGGESTIONS = List.of("levels", "exp");
 
     private final XpTradePlugin plugin;
     private final EconomyManager economy;
@@ -40,69 +41,113 @@ public final class XpSellCommand implements CommandExecutor, TabCompleter {
             return true;
         }
 
-        int levels;
+        TradeUnit unit = parseUnit(args);
+        if (unit == null) {
+            sender.sendMessage(red("Usage: /xpsell [amount|all] [levels|exp]"));
+            return true;
+        }
+
+        int amount;
         boolean sellAll = args.length > 0 && args[0].equalsIgnoreCase("all");
         if (args.length == 0) {
-            levels = 1;
+            amount = 1;
         } else if (sellAll) {
+            if (unit == TradeUnit.EXP) {
+                sender.sendMessage(red("You can't sell \"all\" XP. Please specify a number of XP points."));
+                return true;
+            }
             if (!plugin.getConfig().getBoolean("sell.allow-all", true)) {
                 sender.sendMessage(red("Selling all levels at once is disabled on this server."));
                 return true;
             }
-            levels = player.getLevel();
-            if (levels < 1) {
+            amount = player.getLevel();
+            if (amount < 1) {
                 sender.sendMessage(red("You don't have any levels to sell."));
                 return true;
             }
         } else {
-            levels = parseInt(args[0]);
-            if (levels < 1) {
-                sender.sendMessage(red("Usage: /xpsell [amount|all]"));
+            amount = parseInt(args[0]);
+            if (amount < 1) {
+                sender.sendMessage(red("Usage: /xpsell [amount|all] [levels|exp]"));
                 return true;
             }
         }
 
-        int maxLevels = plugin.getConfig().getInt("sell.max-levels", 100);
-        if (maxLevels > 0 && levels > maxLevels) {
-            if (sellAll) {
-                levels = maxLevels;
-            } else {
-                sender.sendMessage(red("You can only sell up to " + maxLevels + " levels at once."));
+        int xpAmount = 0;
+        double price;
+        if (unit == TradeUnit.LEVELS) {
+            int maxLevels = plugin.getConfig().getInt("sell.max-levels", 100);
+            if (maxLevels > 0 && amount > maxLevels) {
+                if (sellAll) {
+                    amount = maxLevels;
+                } else {
+                    sender.sendMessage(red("You can only sell up to " + maxLevels + " levels at once."));
+                    return true;
+                }
+            }
+            if (player.getLevel() < amount) {
+                sender.sendMessage(red("You don't have " + amount + " " + unit.label(amount) + " to sell."));
                 return true;
             }
+            xpAmount = ExperienceUtil.experienceForLevels(player.getLevel() - amount, amount);
+            price = Math.max(0.0, plugin.getConfig().getDouble("sell.price-per-xp", 0.04)) * xpAmount;
+        } else {
+            int maxXp = plugin.getConfig().getInt("sell.max-xp", 100000);
+            if (maxXp > 0 && amount > maxXp) {
+                sender.sendMessage(red("You can only sell up to " + maxXp + " XP at once."));
+                return true;
+            }
+            if (ExperienceUtil.getTotalExperience(player) < amount) {
+                sender.sendMessage(red("You don't have " + amount + " XP to sell."));
+                return true;
+            }
+            xpAmount = amount;
+            price = Math.max(0.0, plugin.getConfig().getDouble("sell.price-per-xp", 0.04)) * amount;
         }
 
-        if (player.getLevel() < levels) {
-            sender.sendMessage(red("You don't have " + levels + " " + plural(levels) + " to sell."));
+        String priceText = economy.format(price);
+        String tradeDetail = unit == TradeUnit.LEVELS ? " (" + xpAmount + " XP)" : "";
+
+        if (!economy.deposit(player, price)) {
+            sender.sendMessage(red("The sale failed. Your XP was not removed."));
             return true;
         }
 
-        double pricePerLevel = Math.max(0.0, plugin.getConfig().getDouble("sell.price-per-level", 400.0));
-        double totalPrice = pricePerLevel * levels;
-        String priceText = economy.format(totalPrice);
-
-        if (!economy.deposit(player, totalPrice)) {
-            sender.sendMessage(red("The sale failed. Your levels were not removed."));
-            return true;
+        if (unit == TradeUnit.LEVELS) {
+            ExperienceUtil.removeLevels(player, amount);
+        } else {
+            ExperienceUtil.removeExperience(player, amount);
         }
-
-        ExperienceUtil.removeLevels(player, levels);
-        sender.sendMessage(green("You sold " + levels + " " + plural(levels) + " for " + priceText + "."));
+        sender.sendMessage(green("You sold " + amount + " " + unit.label(amount) + tradeDetail + " for " + priceText + "."));
         return true;
     }
 
     @Override
     public @Nullable List<String> onTabComplete(@NotNull CommandSender sender, @NotNull Command command, @NotNull String alias, @NotNull String[] args) {
         if (args.length == 1) {
-            List<String> matches = new ArrayList<>();
-            for (String suggestion : SUGGESTIONS) {
-                if (suggestion.startsWith(args[0])) {
-                    matches.add(suggestion);
-                }
-            }
-            return matches;
+            return filter(AMOUNT_SUGGESTIONS, args[0]);
+        }
+        if (args.length == 2) {
+            return filter(UNIT_SUGGESTIONS, args[1]);
         }
         return List.of();
+    }
+
+    private static TradeUnit parseUnit(String[] args) {
+        if (args.length < 2) {
+            return TradeUnit.LEVELS;
+        }
+        return TradeUnit.fromName(args[1]);
+    }
+
+    private static List<String> filter(List<String> suggestions, String prefix) {
+        List<String> matches = new ArrayList<>();
+        for (String suggestion : suggestions) {
+            if (suggestion.startsWith(prefix)) {
+                matches.add(suggestion);
+            }
+        }
+        return matches;
     }
 
     private static int parseInt(String value) {
@@ -111,10 +156,6 @@ public final class XpSellCommand implements CommandExecutor, TabCompleter {
         } catch (NumberFormatException ignored) {
             return -1;
         }
-    }
-
-    private static String plural(int count) {
-        return count == 1 ? "level" : "levels";
     }
 
     private static Component red(String message) {

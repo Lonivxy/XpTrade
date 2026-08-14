@@ -24,6 +24,34 @@ public final class ExperienceUtil {
         setLevelAndProgress(player, Math.max(0, player.getLevel() - levels), player.getExp());
     }
 
+    /** Adds raw experience points. */
+    public static void addExperience(Player player, int points) {
+        if (points <= 0) {
+            return;
+        }
+        player.giveExp(points);
+    }
+
+    /** Removes raw experience points. */
+    public static void removeExperience(Player player, int points) {
+        if (points <= 0) {
+            return;
+        }
+        player.giveExp(-points);
+    }
+
+    /** Total XP points the player currently has (levels plus current progress). */
+    public static int getTotalExperience(Player player) {
+        int level = player.getLevel();
+        int progress = (int) Math.round(player.getExp() * experienceToNextLevel(level));
+        return getExperienceFromLevel(level) + progress;
+    }
+
+    /** XP points required to advance the given number of levels, starting from the given level. */
+    public static int experienceForLevels(int startLevel, int levels) {
+        return getExperienceFromLevel(startLevel + levels) - getExperienceFromLevel(startLevel);
+    }
+
     /** Sets the player's level and progress (0.0 - 1.0) and syncs their total XP. */
     public static void setLevelAndProgress(Player player, int level, float progress) {
         int clampedLevel = Math.max(0, level);

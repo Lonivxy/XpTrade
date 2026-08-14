@@ -1,18 +1,27 @@
-# XpTrade - buy and sell experience levels with your server economy.
+# XpTrade - buy and sell experience with your server economy.
 # Requires Vault plus a Vault-compatible economy plugin (EssentialsX, CMI, ...).
 
-# Buying: players pay money to gain XP levels (/xpbuy)
+# All prices are per XP point. When a player trades levels, the plugin first
+# works out how much XP those levels actually cost (higher levels need more XP,
+# so they cost more), then applies the price-per-xp below.
+
+# Buying: players pay money to gain XP (/xpbuy)
 buy:
-  # Price (in your economy's currency) for one XP level
-  price-per-level: 500.0
+  # Cost of one XP point, in your economy's currency
+  price-per-xp: 0.05
   # Maximum levels that can be bought in a single command. 0 = unlimited.
   max-levels: 100
+  # Maximum XP points that can be bought in a single command. 0 = unlimited.
+  max-xp: 100000
 
-# Selling: players gain money by spending XP levels (/xpsell)
+# Selling: players gain money by spending XP (/xpsell)
 sell:
-  # Money a player receives for one XP level
-  price-per-level: 400.0
+  # Money a player receives for one XP point. Keep this below the buy price so
+  # players can't buy low and sell high for profit.
+  price-per-xp: 0.04
   # Maximum levels that can be sold in a single command. 0 = unlimited.
   max-levels: 100
+  # Maximum XP points that can be sold in a single command. 0 = unlimited.
+  max-xp: 100000
   # Allow the /xpsell all shortcut to sell every level the player has.
   allow-all: true
