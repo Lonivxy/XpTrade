@@ -51,3 +51,10 @@ Changes to `config.yml` take effect after a server restart or `/reload`.
 ```
 
 The finished jar is written to `build/libs/XpTrade-1.2.jar`.
+
+## Automated builds
+
+Pushing to `main` automatically builds the plugin in GitHub Actions and
+publishes the jar to the repository's Releases page (under "Latest build").
+Pushing a version tag like `v1.2` creates a release named after that tag
+instead. You can also trigger a build manually from the Actions tab.
