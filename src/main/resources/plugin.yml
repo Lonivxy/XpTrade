@@ -1,0 +1,25 @@
+name: XpTrade
+version: '${version}'
+main: com.xptrade.XpTradePlugin
+api-version: '26.2'
+description: Buy and sell experience levels with your server economy.
+author: XpTrade
+softdepend: [Vault]
+
+commands:
+  xpbuy:
+    description: Buy experience levels with money.
+    usage: /<command> [amount]
+    permission: xp.xpbuy
+  xpsell:
+    description: Sell experience levels for money.
+    usage: /<command> [amount|all]
+    permission: xp.xpsell
+
+permissions:
+  xp.xpbuy:
+    description: Allows using /xpbuy to buy experience levels.
+    default: true
+  xp.xpsell:
+    description: Allows using /xpsell to sell experience levels.
+    default: true
