@@ -7,7 +7,7 @@ A small Paper/Purpur plugin that lets players trade experience levels for money.
 
 ## Requirements
 
-- Paper or Purpur server (built against Paper API `26.2`, runs on both)
+- Paper or Purpur server (built against Paper API `26.1`, runs on both)
 - Java 25
 - [Vault](https://www.spigotmc.org/resources/vault.34315/) plus a Vault-compatible
   economy plugin such as EssentialsX or CMI

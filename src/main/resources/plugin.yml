@@ -1,7 +1,7 @@
 name: XpTrade
 version: '${version}'
 main: com.xptrade.XpTradePlugin
-api-version: '26.2'
+api-version: '26.1'
 description: Buy and sell experience levels with your server economy.
 author: XpTrade
 softdepend: [Vault]
