@@ -3,7 +3,7 @@ version: '${version}'
 main: com.xptrade.XpTradePlugin
 api-version: '26.1'
 description: Buy and sell experience levels with your server economy.
-author: XpTrade
+author: Lonivxy
 softdepend: [Vault]
 
 commands:

@@ -14,7 +14,7 @@ A small Paper/Purpur plugin that lets players trade experience levels for money.
 
 ## Installation
 
-1. Copy `XpTrade-1.0.0.jar` into your server's `plugins/` folder.
+1. Copy `XpTrade-1.1.jar` into your server's `plugins/` folder.
 2. Restart the server.
 3. Open `plugins/XpTrade/config.yml` and set your prices.
 
@@ -43,4 +43,4 @@ Changes to `config.yml` take effect after a server restart or `/reload`.
 ./gradlew build
 ```
 
-The finished jar is written to `build/libs/XpTrade-1.0.0.jar`.
+The finished jar is written to `build/libs/XpTrade-1.1.jar`.

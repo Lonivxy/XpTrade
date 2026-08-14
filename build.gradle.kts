@@ -3,7 +3,7 @@ plugins {
 }
 
 group = "com.xptrade"
-version = "1.0.0"
+version = "1.1"
 description = "Buy and sell experience levels with your server economy"
 
 java {
